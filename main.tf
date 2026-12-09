@@ -5,6 +5,19 @@ provider "aws" {
 resource "aws_s3_bucket" "insecure_bucket" {
   bucket = "my-insecure-bucket"
   acl    = "public-read"
+
+   lifecycle_rule {
+      id      = "expire"
+      status  = "Enabled"
+      prefix  = "logs/"
+      transition {
+        days          = 30
+        storage_class = "STANDARD_IA"
+      }
+      expiration {
+        days = 90
+      }
+    }
 }
 
 resource "aws_security_group" "open_sg" {
